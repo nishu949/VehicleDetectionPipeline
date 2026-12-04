@@ -1,6 +1,6 @@
 
-import { useEffect, useRef, useState } from "react";
-import Hls from "hls.js";
+import { useEffect, useState } from "react";
+
 import "./App.css";
 
 function App() {
@@ -20,7 +20,7 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const videoRef = useRef(null);
+
 
   // Fetch analytics every 5 seconds
   useEffect(() => {
@@ -77,26 +77,7 @@ function App() {
     return () => clearInterval(interval);
   }, [selectedSessionId]);
 
-  // HLS video connection
-  useEffect(() => {
-    const video = videoRef.current;
-    const videoUrl = "http://localhost:8888/traffic/index.m3u8";
 
-    if (!video) return;
-
-    if (Hls.isSupported()) {
-      const hls = new Hls();
-
-      hls.loadSource(videoUrl);
-      hls.attachMedia(video);
-
-      return () => hls.destroy();
-    }
-
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = videoUrl;
-    }
-  }, []);
 
   const sessions = analytics.sessions;
   const sessionColors = analytics.sessionColors;
@@ -123,6 +104,7 @@ function App() {
       [
         event.id,
         event.vehicle_id,
+        event.vehicle_type,
         event.color,
         event.direction,
         event.session_id
@@ -257,13 +239,10 @@ function App() {
               </span>
             </div>
 
-            <video
-              ref={videoRef}
+            <img
+              src="http://localhost:5001/video_feed"
+              alt="Live vehicle detection"
               className="live-video"
-              controls
-              autoPlay
-              muted
-              playsInline
             />
 
             <div className="video-footer">
@@ -380,7 +359,7 @@ function App() {
         <section className="search-panel">
           <div>
             <h3>Detection Records</h3>
-            <p>Search by vehicle ID, colour, direction or record ID.</p>
+            <p>Search by vehicle ID, vehicle type, colour, direction or record ID.</p>
           </div>
 
           <input
@@ -412,6 +391,7 @@ function App() {
                 <tr>
                   <th>Record ID</th>
                   <th>Vehicle ID</th>
+                  <th>Vehicle Type</th>
                   <th>Colour</th>
                   <th>Timestamp</th>
                   <th>Direction</th>
@@ -421,7 +401,7 @@ function App() {
               <tbody>
                 {filteredSessionEvents.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="empty-message">
+                    <td colSpan="6" className="empty-message">
                       No matching events found.
                     </td>
                   </tr>
@@ -430,6 +410,11 @@ function App() {
                     <tr key={event.id}>
                       <td>#{event.id}</td>
                       <td>{event.vehicle_id}</td>
+                      <td>
+                        <span className="vehicle-type-tag">
+                          {event.vehicle_type || "Unknown"}
+                        </span>
+                      </td>
                       <td>
                         <span className="colour-tag">
                           {event.color || "Unknown"}
@@ -472,6 +457,7 @@ function App() {
                 <tr>
                   <th>Record ID</th>
                   <th>Vehicle ID</th>
+                  <th>Vehicle Type</th>
                   <th>Colour</th>
                   <th>Timestamp</th>
                   <th>Direction</th>
@@ -482,7 +468,7 @@ function App() {
               <tbody>
                 {filteredHistoricalEvents.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="empty-message">
+                    <td colSpan="7" className="empty-message">
                       No matching historical records found.
                     </td>
                   </tr>
@@ -491,6 +477,11 @@ function App() {
                     <tr key={event.id}>
                       <td>#{event.id}</td>
                       <td>{event.vehicle_id}</td>
+                      <td>
+                        <span className="vehicle-type-tag">
+                          {event.vehicle_type || "Unknown"}
+                        </span>
+                      </td>
                       <td>
                         <span className="colour-tag">
                           {event.color || "Unknown"}

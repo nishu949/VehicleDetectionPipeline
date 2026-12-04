@@ -1,33 +1,26 @@
-# Python
 venv/
 .venv/
 __pycache__/
 *.pyc
 *.pyo
 
-# Environment and secrets
 .env
 .env.*
 !.env.example
 
-# Node
 node_modules/
 dist/
 build/
 
-# IDE
 .vscode/
 .idea/
 
-# Logs and temporary files
 *.log
 *.tmp
 
-# Model and large datasets
 *.pt
 auto_dataset/
 deepstream/DeepStream-Yolo/
 local_vision/runs/
-# OS
 .DS_Store
 Thumbs.db

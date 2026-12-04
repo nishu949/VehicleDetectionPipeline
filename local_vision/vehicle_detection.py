@@ -37,16 +37,12 @@ print("Pipeline Session ID:", SESSION_ID)
 # --------------------------------------------------
 
 # Load custom Indian traffic model
-model = YOLO("best.pt")
-
+model = YOLO("yolov8m.pt")
+print("MODEL CLASSES:", model.names)
 rtsp_url = "rtsp://localhost:8554/traffic"
 
-# Model classes:
-# 0 = pedestrian
-# 1 = 2-wheeler
-# 2 = 3-wheeler
-# 3 = 4-wheeler
-vehicle_classes = [1, 2, 3]
+
+vehicle_classes = [2, 3, 5, 7]
 
 
 # --------------------------------------------------
@@ -80,7 +76,7 @@ def process_video():
     print("Vehicle Analytics Pipeline Started!")
     print("Custom Indian traffic YOLO model active.")
     print("ByteTrack and colour classification active.")
-    print("2-wheeler, 3-wheeler and 4-wheeler detection active.")
+    print("Car, Bus, Motorcycle and Truck detection active.")
     print("Duplicate-resistant line crossing enabled.")
     print("Session ID:", SESSION_ID)
 
@@ -252,6 +248,7 @@ def process_video():
                             # Save event with pipeline session ID
                             insert_vehicle_event(
                                 track_id,
+                                vehicle_type,
                                 color,
                                 direction,
                                 SESSION_ID
@@ -269,15 +266,16 @@ def process_video():
                     previous_positions[track_id] = center_y
 
                     # --------------------------------------------------
-                    # Draw vehicle bounding box
+                    # Draw vehicle bounding box and label
                     # --------------------------------------------------
 
+                    # Thin green bounding box
                     cv2.rectangle(
                         frame,
                         (x1, y1),
                         (x2, y2),
                         (0, 255, 0),
-                        2
+                        1
                     )
 
                     # Display ID, vehicle category and colour
@@ -286,14 +284,38 @@ def process_video():
                         f"{vehicle_type} | {color}"
                     )
 
+                    font = cv2.FONT_HERSHEY_SIMPLEX
+                    font_scale = 0.5
+                    thickness = 1
+
+                    (text_width, text_height), baseline = cv2.getTextSize(
+                        label,
+                        font,
+                        font_scale,
+                        thickness
+                    )
+
+                    # Keep label background inside the frame
+                    label_y = max(y1, text_height + 10)
+
+                    # Black background behind label
+                    cv2.rectangle(
+                        frame,
+                        (x1, label_y - text_height - 8),
+                        (min(width - 1, x1 + text_width + 6), label_y),
+                        (0, 0, 0),
+                        -1
+                    )
+
+                    # White label text
                     cv2.putText(
                         frame,
                         label,
-                        (x1, max(20, y1 - 10)),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.5,
-                        (0, 255, 0),
-                        2
+                        (x1 + 3, label_y - 5),
+                        font,
+                        font_scale,
+                        (255, 255, 255),
+                        thickness
                     )
 
             # --------------------------------------------------

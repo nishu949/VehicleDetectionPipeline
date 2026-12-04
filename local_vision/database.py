@@ -14,7 +14,7 @@ def get_connection():
     )
 
 
-def insert_vehicle_event(vehicle_id, color, direction, session_id):
+def insert_vehicle_event(vehicle_id, vehicle_type, color, direction, session_id):
 
     connection = None
     cursor = None
@@ -25,17 +25,17 @@ def insert_vehicle_event(vehicle_id, color, direction, session_id):
 
         query = """
             INSERT INTO vehicle_events
-            (vehicle_id, color, direction, session_id)
-            VALUES (%s, %s, %s, %s)
+            (vehicle_id, vehicle_type, color, direction, session_id)
+            VALUES (%s, %s, %s, %s, %s)
         """
 
         cursor.execute(
             query,
-            (vehicle_id, color, direction, session_id)
+            (vehicle_id, vehicle_type, color, direction, session_id)
         )
 
         connection.commit()
-        print("Vehicle event saved:", vehicle_id)
+        print("Vehicle event saved:", vehicle_id, vehicle_type)
 
     except Exception as error:
         if connection:
@@ -49,7 +49,6 @@ def insert_vehicle_event(vehicle_id, color, direction, session_id):
 
         if connection:
             connection.close()
-
 
 if __name__ == "__main__":
     try:
